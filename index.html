@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>University Search</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background-color: #101423;
+        direction: ltr;
+        padding: 40px 20px;
+        max-width: 780px;
+        margin: 0 auto;
+        color: #eaeaea;
+      }
+
+      h1 {
+        color: #eaeaea;
+        text-align: center;
+        margin-bottom: 32px;
+        font-size: 2em;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+
+      .search-container {
+        background: #181b2a;
+        padding: 22px;
+        border-radius: 8px;
+        box-shadow: 0 2px 12px #06090f66;
+        margin-bottom: 20px;
+        border: 1px solid #23263a;
+      }
+
+      #UniSearch {
+        width: 97%;
+        padding: 10px;
+        font-size: 17px;
+        border: 1px solid #23263a;
+        border-radius: 5px;
+        outline: none;
+        background: #111624;
+        color: #eaeaea;
+      }
+
+      #UniSearch:focus {
+        border-color: #44aaff;
+        box-shadow: 0 0 3px #44aaff99;
+      }
+
+      #result {
+        margin-top: 24px;
+      }
+
+      .message {
+        text-align: center;
+        padding: 16px;
+        background: #181b2a;
+        border-radius: 8px;
+        color: #cccccc;
+        font-size: 1.02em;
+        border: 1px solid #23263a;
+        margin-bottom: 10px;
+      }
+
+      .uniCard {
+        background: #141721;
+        padding: 17px;
+        margin-bottom: 13px;
+        border-radius: 7px;
+        border: 1px solid #22253b;
+        box-shadow: 0 2px 8px #06090f55;
+      }
+
+      .uniName {
+        font-size: 18px;
+        font-weight: 700;
+        color: #6d9aff;
+        margin-bottom: 7px;
+      }
+
+      .country {
+        color: #bfc8de;
+        font-size: 1em;
+        margin-bottom: 5px;
+      }
+
+      .uniLink {
+        color: #47d7ff;
+        text-decoration: underline;
+        font-weight: normal;
+      }
+
+      .uniLink:hover {
+        color: #90cfff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>University Search</h1>
+
+    <div class="search-container">
+      <input
+        type="text"
+        id="UniSearch"
+        placeholder="Enter university name (e.g. King)"
+      />
+    </div>
+
+    <div id="result"></div>
+
+    <script>
+      const input = document.getElementById("UniSearch");
+      const resultDiv = document.getElementById("result");
+
+      input.addEventListener("input", function () {
+        const searchText = input.value.trim();
+
+        if (searchText.length < 2) {
+          resultDiv.innerHTML = "";
+          return;
+        }
+
+        resultDiv.innerHTML = '<div class="message">Searching...</div>';
+
+        fetch(`http://universities.hipolabs.com/search?name=${searchText}`)
+          .then((res) => res.json())
+          .then((universities) => {
+            if (universities.length === 0) {
+              resultDiv.innerHTML =
+                '<div class="message">No results found.</div>';
+              return;
+            }
+
+            let html = "";
+            universities.forEach((uni) => {
+              html += `
+                <div class="uniCard">
+                  <div class="uniName">${uni.name}</div>
+                  <div class="country">${uni.country}</div>
+                  ${
+                    uni.web_pages[0]
+                      ? `<a href="${uni.web_pages[0]}" class="uniLink" target="_blank">Visit university website</a>`
+                      : ""
+                  }
+                </div>
+              `;
+            });
+
+            resultDiv.innerHTML = html;
+          })
+          .catch(() => {
+            resultDiv.innerHTML =
+              '<div class="message">Error searching for universities.</div>';
+          });
+      });
+    </script>
+  </body>
+</html>
